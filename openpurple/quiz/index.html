@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SPOŠLearning Kvíz</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/svg+xml" href="../../media/logo.svg">
+
+    <!-- Fonts & Icons (Matching SPOŠLearning Design) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+
+    <!-- Quiz Stylesheet -->
+    <link rel="stylesheet" href="quiz.css">
+</head>
+<body>
+
+    <!-- Ambient Subtle Glow Background -->
+    <div class="ambient-glow" aria-hidden="true"></div>
+
+    <!-- Main Quiz App Container -->
+    <main class="quiz-container">
+        
+        <!-- Minimal Top Quiz Bar (No website navbar, pure quiz progress & controls) -->
+        <header class="quiz-top-bar">
+            <div class="quiz-brand">
+                <img src="../../media/logo.svg" alt="SPOŠLearning" class="quiz-brand-logo" onerror="this.src='/media/logo.svg';">
+                <div class="quiz-brand-titles">
+                    <div class="quiz-brand-name">
+                        <span id="quiz-title-text">SPOŠLearning Kvíz</span>
+                        <span class="quiz-badge" id="quiz-badge-text">OpenPurple</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Question Progress & Theme Controls -->
+            <div class="quiz-top-actions">
+                <div class="quiz-counter">
+                    <span>Otázka</span>
+                    <span class="quiz-counter-highlight" id="counter-current">1</span>
+                    <span>/</span>
+                    <span id="counter-total">1</span>
+                </div>
+                <button class="theme-toggle-btn" id="theme-toggle-btn" type="button" title="Přepnout tmavý / světlý režim" aria-label="Přepnout motiv">
+                    <span class="icon" id="theme-icon">light_mode</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Progress Bar Indicator -->
+        <div class="quiz-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100">
+            <div class="quiz-progress-fill" id="quiz-progress-bar"></div>
+        </div>
+
+        <!-- Question Interactive Card -->
+        <section class="quiz-card" id="quiz-card">
+            
+            <!-- Question Header (Category chip & Question title) -->
+            <div class="question-header">
+                <div class="question-meta">
+                    <div class="category-chip">
+                        <span class="icon">help_outline</span>
+                        <span id="category-text">Kategorie</span>
+                    </div>
+                </div>
+                <h1 class="question-title" id="question-title">Načítám otázku...</h1>
+            </div>
+
+            <!-- Media Section (Handles 0, 1 or 2 items: images, videos or audios) -->
+            <div class="quiz-media-wrapper" id="media-wrapper">
+                <!-- Dynamically populated by quiz.js -->
+            </div>
+
+            <!-- Multiple Choice Options Container (A, B, C...) -->
+            <div class="options-list" id="options-container">
+                <!-- Dynamically populated by quiz.js -->
+            </div>
+
+            <!-- Instant Feedback & Explanation Container -->
+            <div class="quiz-feedback-box" id="feedback-box">
+                <div class="feedback-headline" id="feedback-headline">
+                    <span class="icon" id="feedback-status-icon">check_circle</span>
+                    <span id="feedback-status-title">Správně!</span>
+                </div>
+                <p class="feedback-explanation" id="feedback-explanation"></p>
+                <div class="feedback-actions">
+                    <button class="btn-primary" id="next-question-btn" type="button">
+                        <span>Další otázka</span>
+                        <span class="icon">arrow_forward</span>
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Results & Summary Screen (Initially Hidden) -->
+        <section class="results-card" id="results-card" aria-live="polite">
+            <div class="score-badge-circle">
+                <span class="score-circle-pct" id="score-pct">0%</span>
+                <span class="score-circle-label">Úspěšnost</span>
+            </div>
+
+            <div class="results-headline">
+                <h2 class="results-title" id="results-title">Kvíz dokončen!</h2>
+                <p class="results-desc" id="results-desc">Zde je přehled tvých výsledků a získaných bodů.</p>
+            </div>
+
+            <!-- Statistics Grid -->
+            <div class="results-stats-grid">
+                <div class="stat-box">
+                    <span class="stat-value" id="stat-correct">0 / 0</span>
+                    <span class="stat-label">Správné odpovědi</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-value" id="stat-score">0%</span>
+                    <span class="stat-label">Celkové skóre</span>
+                </div>
+                <div class="stat-box">
+                    <span class="stat-value is-success" id="stat-status">Splněno</span>
+                    <span class="stat-label">Hodnocení</span>
+                </div>
+            </div>
+
+            <!-- Results Action Buttons -->
+            <div class="results-actions">
+                <button class="btn-primary" id="restart-btn" type="button">
+                    <span class="icon">replay</span>
+                    <span>Zkusit znovu</span>
+                </button>
+                <button class="btn-secondary" id="toggle-review-btn" type="button">
+                    <span>Zobrazit přehled odpovědí</span>
+                </button>
+            </div>
+
+            <!-- Detailed Review Accordion Section -->
+            <div class="review-section" id="review-section">
+                <!-- Dynamically populated by quiz.js -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Quiz Data (Easily editable configuration and questions) -->
+    <script src="quiz-data.js"></script>
+    <!-- Quiz Engine Logic -->
+    <script src="quiz.js"></script>
+</body>
+</html>
