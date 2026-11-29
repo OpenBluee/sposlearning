@@ -112,20 +112,6 @@ body {
     }
 }
 
-/* Page background subtle ambient glow */
-.ambient-glow {
-    position: fixed;
-    top: -100px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 700px;
-    height: 350px;
-    background: radial-gradient(circle, var(--accent-glow) 0%, rgba(157, 78, 221, 0.08) 50%, transparent 70%);
-    pointer-events: none;
-    z-index: 0;
-    filter: blur(50px);
-}
-
 /* Master Quiz Container */
 .quiz-container {
     position: relative;
@@ -911,3 +897,4 @@ body {
     font-family: monospace;
     margin-left: auto;
 }
+

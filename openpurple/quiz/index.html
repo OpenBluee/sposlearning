@@ -6,7 +6,7 @@
     <title>SPOŠLearning Kvíz</title>
 
     <!-- Favicon -->
-    <link rel="icon" type="image/svg+xml" href="../../media/logo.svg">
+    <link rel="icon" type="image/png" href="media/or.png">
 
     <!-- Fonts & Icons (Matching SPOŠLearning Design) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -19,20 +19,16 @@
 </head>
 <body>
 
-    <!-- Ambient Subtle Glow Background -->
-    <div class="ambient-glow" aria-hidden="true"></div>
-
     <!-- Main Quiz App Container -->
     <main class="quiz-container">
         
         <!-- Minimal Top Quiz Bar (No website navbar, pure quiz progress & controls) -->
         <header class="quiz-top-bar">
             <div class="quiz-brand">
-                <img src="../../media/logo.svg" alt="SPOŠLearning" class="quiz-brand-logo" onerror="this.src='/media/logo.svg';">
+                <img src="media/or.png" alt="OpenPurple" class="quiz-brand-logo">
                 <div class="quiz-brand-titles">
                     <div class="quiz-brand-name">
                         <span id="quiz-title-text">SPOŠLearning Kvíz</span>
-                        <span class="quiz-badge" id="quiz-badge-text">OpenPurple</span>
                     </div>
                 </div>
             </div>
@@ -134,6 +130,10 @@
                 <button class="btn-secondary" id="toggle-review-btn" type="button">
                     <span>Zobrazit přehled odpovědí</span>
                 </button>
+                <button class="btn-secondary" id="export-json-btn" type="button">
+                    <span class="icon">download</span>
+                    <span>Exportovat JSON</span>
+                </button>
             </div>
 
             <!-- Detailed Review Accordion Section -->
@@ -150,3 +150,4 @@
     <script src="quiz.js"></script>
 </body>
 </html>
+

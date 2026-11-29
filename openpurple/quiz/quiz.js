@@ -57,6 +57,7 @@
         statStatus: document.getElementById('stat-status'),
         restartBtn: document.getElementById('restart-btn'),
         toggleReviewBtn: document.getElementById('toggle-review-btn'),
+        exportJsonBtn: document.getElementById('export-json-btn'),
         reviewSection: document.getElementById('review-section'),
     };
 
@@ -362,9 +363,13 @@
     function showFeedback(isCorrect, question, correctIndex) {
         elements.feedbackHeadline.className = `feedback-headline ${isCorrect ? 'is-correct' : 'is-incorrect'}`;
         elements.feedbackStatusIcon.textContent = isCorrect ? 'check_circle' : 'cancel';
+        const correctBtn = elements.optionsContainer.querySelector(`[data-original-index="${correctIndex}"]`);
+        const displayIdx = correctBtn ? parseInt(correctBtn.dataset.displayIndex, 10) : correctIndex;
+        const correctLetter = LETTERS[displayIdx] || displayIdx + 1;
+
         elements.feedbackStatusTitle.textContent = isCorrect 
             ? 'Správně!' 
-            : `Špatně. Správná odpověď je ${LETTERS[correctIndex] || correctIndex + 1}: ${question.options[correctIndex]}`;
+            : `Špatně. Správná odpověď je ${correctLetter}.`;
 
         if (state.config.showExplanation && question.explanation) {
             elements.feedbackExplanation.textContent = question.explanation;
@@ -462,6 +467,54 @@
 
             elements.reviewSection.appendChild(item);
         });
+    }
+
+    /**
+     * Export výsledků kvízu do JSON souboru
+     */
+    function exportResultsToJson() {
+        const total = state.questions.length;
+        const score = state.score;
+        const pct = total > 0 ? Math.round((score / total) * 100) : 0;
+        const passMark = state.config.passingScorePercentage || 70;
+
+        const payload = {
+            quizTitle: state.config.title,
+            exportedAt: new Date().toISOString(),
+            summary: {
+                score: score,
+                totalQuestions: total,
+                percentage: pct,
+                passingScorePercentage: passMark,
+                passed: pct >= passMark
+            },
+            answers: state.userAnswers.map((ans, idx) => ({
+                questionNumber: idx + 1,
+                category: ans.category || null,
+                question: ans.question,
+                selectedAnswer: ans.options[ans.selectedIndex] || null,
+                correctAnswer: ans.options[ans.correctIndex] || null,
+                isCorrect: ans.isCorrect
+            }))
+        };
+
+        const jsonStr = JSON.stringify(payload, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+
+        const dateTag = new Date().toISOString().slice(0, 10);
+        const slug = (state.config.title || 'quiz')
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '');
+
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `${slug || 'quiz'}-vysledek-${dateTag}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
     }
 
     /**
@@ -578,6 +631,10 @@
             });
         }
 
+        if (elements.exportJsonBtn) {
+            elements.exportJsonBtn.addEventListener('click', exportResultsToJson);
+        }
+
         initTheme();
         initKeyboardNavigation();
 
@@ -592,3 +649,4 @@
         initQuiz();
     }
 })();
+
