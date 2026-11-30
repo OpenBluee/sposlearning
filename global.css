@@ -174,89 +174,109 @@ div {
     vertical-align: middle;
 }
 
-.floating-red-disclaimer {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    z-index: 150;
-    max-width: 420px;
+.announcement-banner.announcement-red {
     display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    padding: 14px 16px;
+    align-items: center;
+    gap: 16px;
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    box-shadow: 0 4px 20px rgba(220, 38, 38, 0.14);
     border-radius: 14px;
-    background: rgba(36, 12, 15, 0.94);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid rgba(239, 68, 68, 0.55);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 20px rgba(220, 38, 38, 0.2);
-    color: #fef2f2;
-    font-size: 0.84rem;
-    line-height: 1.45;
+    padding: 16px 20px;
+    position: relative;
 }
 
-[data-theme="light"] .floating-red-disclaimer {
+[data-theme="light"] .announcement-banner.announcement-red {
     background: rgba(254, 242, 242, 0.96);
     border-color: rgba(220, 38, 38, 0.45);
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14), 0 0 16px rgba(220, 38, 38, 0.12);
-    color: #7f1d1d;
+    box-shadow: 0 4px 20px rgba(220, 38, 38, 0.1);
 }
 
-.floating-red-disclaimer .disclaimer-icon {
-    width: 34px;
-    height: 34px;
+.announcement-red .banner-icon {
+    width: 40px;
+    height: 40px;
     border-radius: 50%;
-    background: rgba(239, 68, 68, 0.2);
+    background: rgba(239, 68, 68, 0.18);
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
-    margin-top: 1px;
 }
 
-.floating-red-disclaimer .disclaimer-icon .icon {
+.announcement-red .banner-icon .icon {
     color: #f87171;
-    font-size: 1.25rem;
+    font-size: 1.45rem;
 }
 
-[data-theme="light"] .floating-red-disclaimer .disclaimer-icon .icon {
+[data-theme="light"] .announcement-red .banner-icon .icon {
     color: #dc2626;
 }
 
-.floating-red-disclaimer .disclaimer-text {
-    color: inherit;
+.announcement-red .banner-text {
+    font-size: 0.92rem;
+    color: var(--text-primary);
+    line-height: 1.55;
+    flex: 1;
 }
 
-.floating-red-disclaimer .disclaimer-text strong {
+.announcement-red .banner-text strong {
     color: #fca5a5;
 }
 
-[data-theme="light"] .floating-red-disclaimer .disclaimer-text strong {
+[data-theme="light"] .announcement-red .banner-text strong {
     color: #991b1b;
 }
 
-.floating-red-disclaimer .disclaimer-text a {
-    color: #fca5a5;
-    font-weight: 600;
+.announcement-red .banner-text a {
+    color: #f87171;
     text-decoration: underline;
+    font-weight: 600;
     word-break: break-all;
 }
 
-[data-theme="light"] .floating-red-disclaimer .disclaimer-text a {
-    color: #b91c1c;
+[data-theme="light"] .announcement-red .banner-text a {
+    color: #dc2626;
 }
 
-.floating-red-disclaimer .disclaimer-text a:hover {
+.announcement-red .banner-text a:hover {
     opacity: 0.85;
 }
 
+.announcement-banner.announcement-floating {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 150;
+    max-width: 460px;
+    background: rgba(36, 12, 15, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 20px rgba(220, 38, 38, 0.2);
+}
+
+[data-theme="light"] .announcement-banner.announcement-floating {
+    background: rgba(254, 242, 242, 0.96);
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14), 0 0 16px rgba(220, 38, 38, 0.12);
+}
+
+@media (max-width: 768px) {
+    .announcement-banner.announcement-red {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+}
+
 @media (max-width: 600px) {
-    .floating-red-disclaimer {
+    .announcement-banner.announcement-floating {
         left: 12px;
         right: 12px;
         bottom: 12px;
         max-width: none;
         padding: 12px 14px;
-        font-size: 0.8rem;
+    }
+
+    .announcement-floating .banner-text {
+        font-size: 0.84rem;
     }
 }
