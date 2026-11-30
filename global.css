@@ -242,21 +242,22 @@ div {
     opacity: 0.85;
 }
 
-.announcement-banner.announcement-floating {
-    position: fixed;
-    bottom: 20px;
-    right: 20px;
-    z-index: 150;
-    max-width: 460px;
+.announcement-banner.announcement-sticky {
+    position: sticky;
+    top: 72px;
+    z-index: 90;
+    width: calc(100% - 48px);
+    max-width: 1152px;
+    margin: 24px auto 0 auto;
     background: rgba(36, 12, 15, 0.94);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), 0 0 20px rgba(220, 38, 38, 0.2);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35), 0 0 18px rgba(220, 38, 38, 0.16);
 }
 
-[data-theme="light"] .announcement-banner.announcement-floating {
+[data-theme="light"] .announcement-banner.announcement-sticky {
     background: rgba(254, 242, 242, 0.96);
-    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14), 0 0 16px rgba(220, 38, 38, 0.12);
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12), 0 0 16px rgba(220, 38, 38, 0.12);
 }
 
 @media (max-width: 768px) {
@@ -268,15 +269,13 @@ div {
 }
 
 @media (max-width: 600px) {
-    .announcement-banner.announcement-floating {
-        left: 12px;
-        right: 12px;
-        bottom: 12px;
-        max-width: none;
+    .announcement-banner.announcement-sticky {
+        width: calc(100% - 24px);
+        margin: 16px auto 0 auto;
         padding: 12px 14px;
     }
 
-    .announcement-floating .banner-text {
+    .announcement-sticky .banner-text {
         font-size: 0.84rem;
     }
 }
