@@ -2,30 +2,36 @@
     RewriteEngine On
     RewriteBase /
 
-    RewriteCond %{THE_REQUEST} ^GET\ /(.+)\.html\ HTTP
-    RewriteRule ^(.+)\.html$ /$1 [R=301,L]
+    # Maintenance mode override (comment out these 3 lines to restore normal routing)
+    RewriteCond %{REQUEST_URI} !\.(css|js|svg|png|jpe?g|gif|webp|ico|woff2?|ttf|eot|json|map)$ [NC]
+    RewriteCond %{REQUEST_URI} !^/maintenance\.html$ [NC]
+    RewriteRule ^ maintenance.html [L]
 
-    RewriteRule ^/?$ index.html [QSA,L]
-
-    RewriteRule ^(login|signup|index|privacy-policy|terms-of-service|maintenance)/?$ $1.html [QSA,L]
-    RewriteRule ^(account/settings|settings)/?$ account/settings.html [QSA,L]
-    RewriteRule ^account/reset-password/?$ account/reset-password.html [QSA,L]
-    RewriteRule ^admin/?(dashboard)?$ admin/dashboard.html [QSA,L]
-    RewriteRule ^admin/add-page/?$ admin/add-page.html [QSA,L]
-    RewriteRule ^admin/edit-page/?$ admin/edit-page.html [QSA,L]
-    RewriteRule ^admin/feedback/?$ admin/feedback.html [QSA,L]
-    RewriteRule ^admin/logs/?$ admin/logs.html [QSA,L]
-    RewriteRule ^admin/submissions/?$ admin/submissions.html [QSA,L]
-
-    RewriteRule ^submit/?$ submit.html [QSA,L]
-    RewriteRule ^account/submissions/?$ account/submissions.html [QSA,L]
-
-    RewriteRule ^home/?$ index.html [QSA,L]
-    RewriteRule ^browse/?$ browse.html [QSA,L]
-
-    RewriteCond %{REQUEST_FILENAME} -f [OR]
-    RewriteCond %{REQUEST_FILENAME} -d
-    RewriteRule ^ - [L]
-
-    RewriteRule ^.+$ page.html [QSA,L]
+    # --- Normal routing (disabled during maintenance) ---
+    # RewriteCond %{THE_REQUEST} ^GET\ /(.+)\.html\ HTTP
+    # RewriteRule ^(.+)\.html$ /$1 [R=301,L]
+    #
+    # RewriteRule ^/?$ index.html [QSA,L]
+    #
+    # RewriteRule ^(login|signup|index|privacy-policy|terms-of-service|maintenance)/?$ $1.html [QSA,L]
+    # RewriteRule ^(account/settings|settings)/?$ account/settings.html [QSA,L]
+    # RewriteRule ^account/reset-password/?$ account/reset-password.html [QSA,L]
+    # RewriteRule ^admin/?(dashboard)?$ admin/dashboard.html [QSA,L]
+    # RewriteRule ^admin/add-page/?$ admin/add-page.html [QSA,L]
+    # RewriteRule ^admin/edit-page/?$ admin/edit-page.html [QSA,L]
+    # RewriteRule ^admin/feedback/?$ admin/feedback.html [QSA,L]
+    # RewriteRule ^admin/logs/?$ admin/logs.html [QSA,L]
+    # RewriteRule ^admin/submissions/?$ admin/submissions.html [QSA,L]
+    #
+    # RewriteRule ^submit/?$ submit.html [QSA,L]
+    # RewriteRule ^account/submissions/?$ account/submissions.html [QSA,L]
+    #
+    # RewriteRule ^home/?$ index.html [QSA,L]
+    # RewriteRule ^browse/?$ browse.html [QSA,L]
+    #
+    # RewriteCond %{REQUEST_FILENAME} -f [OR]
+    # RewriteCond %{REQUEST_FILENAME} -d
+    # RewriteRule ^ - [L]
+    #
+    # RewriteRule ^.+$ page.html [QSA,L]
 </IfModule>

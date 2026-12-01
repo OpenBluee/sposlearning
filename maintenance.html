@@ -17,7 +17,6 @@
 
     <script type="module">
         import { applyTheme } from '/js/theme.js';
-        import '/js/config.js';
         applyTheme();
     </script>
 </head>
@@ -39,38 +38,34 @@
 
                 <div class="spos-maint-status-pill">
                     <span class="spos-maint-dot"></span>
-                    <span id="spos-maint-pill-text">API nedostupné · Chyba 1033</span>
+                    <span id="spos-maint-pill-text">Plánovaná údržba · Úpravy platformy</span>
                 </div>
 
                 <h1 class="spos-maint-title" id="spos-maint-title">Probíhá údržba</h1>
 
                 <p class="spos-maint-desc" id="spos-maint-desc">
-                    SPOŠLearning právě prochází údržbou nebo je náš API server dočasně nedostupný.
-                    Pracujeme na tom, aby vše co nejdříve zase fungovalo normálně.
+                    SPOŠLearning je momentálně dočasně nedostupný z důvodu probíhajících změn a úprav platformy.
+                    Pracujeme na tom, aby bylo vše co nejdříve opět v provozu.
                 </p>
 
                 <div class="spos-maint-details">
                     <div class="spos-maint-detail-row">
-                        <span class="spos-maint-detail-label">Endpoint</span>
-                        <span class="spos-maint-detail-value"><code class="spos-maint-code">api.sposlearning.cz</code></span>
+                        <span class="spos-maint-detail-label">Důvod</span>
+                        <span class="spos-maint-detail-value">Úpravy a změny na platformě</span>
                     </div>
                     <div class="spos-maint-detail-row">
                         <span class="spos-maint-detail-label">Stav</span>
-                        <span class="spos-maint-detail-value" id="spos-maint-status-detail">Ověřuji připojení...</span>
-                    </div>
-                    <div class="spos-maint-detail-row">
-                        <span class="spos-maint-detail-label">Další kontrola</span>
-                        <span class="spos-maint-detail-value" id="spos-maint-countdown">Právě kontroluji...</span>
+                        <span class="spos-maint-detail-value" id="spos-maint-status-detail">Probíhají práce</span>
                     </div>
                 </div>
 
                 <div class="spos-maint-actions">
-                    <button type="button" class="spos-maint-btn spos-maint-btn-primary btn-primary" id="spos-maint-retry-btn">
+                    <button type="button" class="spos-maint-btn spos-maint-btn-primary btn-primary" id="spos-maint-retry-btn" onclick="window.location.reload()">
                         <svg id="spos-maint-retry-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                             <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
                             <polyline points="21 3 21 9 15 9"/>
                         </svg>
-                        <span id="spos-maint-retry-label">Zkusit znovu</span>
+                        <span id="spos-maint-retry-label">Obnovit stránku</span>
                     </button>
                 </div>
             </section>
