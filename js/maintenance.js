@@ -107,7 +107,14 @@ async function probeHealthEndpoint() {
 
         if (res.status >= 500) {
             const detail = await detectErrorDetailFromResponse(res);
-            return { ok: false, ...detail };
+            return {
+                ok: false,
+                webserverDown: true,
+                ...detail,
+                pill: detail.code === '1033'
+                    ? 'Webserver nedostupný · Chyba 1033'
+                    : `Webserver nedostupný · HTTP ${res.status}`
+            };
         }
 
         const data = await res.json();
@@ -136,16 +143,17 @@ async function probeHealthEndpoint() {
         const isTimeout = err && err.name === 'AbortError';
         return {
             ok: false,
+            webserverDown: true,
             networkError: true,
             timeout: isTimeout,
             status: null,
             code: isTimeout ? 'TIMEOUT' : '1033',
             label: isTimeout
-                ? 'Časový limit vypršel'
-                : 'Nelze se připojit k health endpointu',
+                ? 'Časový limit vypršel – webserver neodpovídá'
+                : 'Nelze se připojit k webserveru (pravděpodobně chyba 1033)',
             pill: isTimeout
-                ? 'Health check neodpovídá · Timeout'
-                : 'Health check nedostupný'
+                ? 'Webserver neodpovídá · Timeout'
+                : 'Webserver nedostupný'
         };
     }
 }
@@ -188,6 +196,9 @@ function getSafeReturnUrl() {
 function createMaintenanceMarkup(detail) {
     const pillText = detail?.pill || 'API nedostupné · Chyba 1033';
     const statusLabel = detail?.label || 'Nelze se připojit (pravděpodobně chyba 1033)';
+    const descText = detail?.webserverDown
+        ? 'SPOŠLearning právě prochází údržbou nebo je náš webserver dočasně nedostupný. Pracujeme na tom, aby vše co nejdříve zase fungovalo normálně.'
+        : 'SPOŠLearning právě prochází údržbou nebo je náš API server dočasně nedostupný. Pracujeme na tom, aby vše co nejdříve zase fungovalo normálně.';
 
     return `
         <div class="spos-maint-center">
@@ -211,8 +222,7 @@ function createMaintenanceMarkup(detail) {
                 <h1 class="spos-maint-title" id="spos-maint-title">Probíhá údržba</h1>
 
                 <p class="spos-maint-desc" id="spos-maint-desc">
-                    SPOŠLearning právě prochází údržbou nebo je náš API server dočasně nedostupný.
-                    Pracujeme na tom, aby vše co nejdříve zase fungovalo normálně.
+                    ${escapeHtml(descText)}
                 </p>
 
                 <div class="spos-maint-details">
@@ -383,6 +393,9 @@ async function runMaintenanceRecheck(standalone = false) {
     updateMaintenanceUI({
         state: 'offline',
         pill: result.pill || 'API nedostupné · Chyba 1033',
+        desc: result.webserverDown
+            ? 'SPOŠLearning právě prochází údržbou nebo je náš webserver dočasně nedostupný. Pracujeme na tom, aby vše co nejdříve zase fungovalo normálně.'
+            : 'SPOŠLearning právě prochází údržbou nebo je náš API server dočasně nedostupný. Pracujeme na tom, aby vše co nejdříve zase fungovalo normálně.',
         detail: result.label || 'Nelze se připojit (pravděpodobně chyba 1033)',
         buttonLabel: 'Zkusit znovu',
         isSpinning: false
