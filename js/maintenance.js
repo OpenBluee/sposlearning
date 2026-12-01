@@ -1,5 +1,5 @@
 const DEFAULT_API_URL = 'https://api.sposlearning.cz';
-const PROBE_PATH = '/pages';
+const DEFAULT_HEALTH_URL = 'https://health.sposlearning.cz';
 const PROBE_TIMEOUT_MS = 8000;
 const PERIODIC_CHECK_INTERVAL_MS = 30000;
 const VISIBILITY_STALE_MS = 15000;
@@ -15,12 +15,13 @@ let initialized = false;
 let apiBaseUrl = DEFAULT_API_URL;
 let apiOrigin = new URL(DEFAULT_API_URL).origin;
 let apiHost = new URL(DEFAULT_API_URL).host;
+let healthUrl = DEFAULT_HEALTH_URL;
+let healthHost = new URL(DEFAULT_HEALTH_URL).host;
 
 let isUnloading = false;
 let isMaintenanceActive = false;
 let initialApiActivitySeen = false;
 let lastHealthyAt = 0;
-let headSupported = true;
 let pendingVerificationPromise = null;
 let countdownIntervalId = null;
 let periodicCheckIntervalId = null;
@@ -92,28 +93,44 @@ async function detectErrorDetailFromResponse(response) {
     };
 }
 
-async function probeOnce(method) {
+async function probeHealthEndpoint() {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), PROBE_TIMEOUT_MS);
 
     try {
-        const res = await nativeFetch(`${apiBaseUrl}${PROBE_PATH}`, {
-            method,
+        const res = await nativeFetch(healthUrl, {
+            method: 'GET',
             cache: 'no-store',
             signal: controller.signal
         });
         clearTimeout(timeoutId);
 
-        if (res.status < 500) {
-            // Release body stream immediately for GET probes
-            if (method === 'GET' && res.body && typeof res.body.cancel === 'function') {
-                res.body.cancel().catch(() => {});
-            }
-            return { ok: true, status: res.status };
+        if (res.status >= 500) {
+            const detail = await detectErrorDetailFromResponse(res);
+            return { ok: false, ...detail };
         }
 
-        const detail = await detectErrorDetailFromResponse(res);
-        return { ok: false, ...detail };
+        const data = await res.json();
+        if (data && data.ok === true) {
+            return { ok: true, status: res.status, services: data.services || null };
+        }
+
+        const services = (data && data.services) || {};
+        const downServices = Object.entries(services)
+            .filter(([, info]) => !info || info.running !== true)
+            .map(([host]) => host);
+
+        return {
+            ok: false,
+            status: res.status,
+            downServices,
+            label: downServices.length
+                ? `Nedostupné: ${downServices.join(', ')}`
+                : 'Některé služby jsou nedostupné',
+            pill: downServices.length
+                ? `Služba nedostupná (${downServices.length})`
+                : 'Služby nedostupné'
+        };
     } catch (err) {
         clearTimeout(timeoutId);
         const isTimeout = err && err.name === 'AbortError';
@@ -125,10 +142,10 @@ async function probeOnce(method) {
             code: isTimeout ? 'TIMEOUT' : '1033',
             label: isTimeout
                 ? 'Časový limit vypršel'
-                : 'Nelze se připojit (pravděpodobně chyba 1033)',
+                : 'Nelze se připojit k health endpointu',
             pill: isTimeout
-                ? 'API neodpovídá · Timeout'
-                : 'API nedostupné · Chyba připojení'
+                ? 'Health check neodpovídá · Timeout'
+                : 'Health check nedostupný'
         };
     }
 }
@@ -143,30 +160,11 @@ export async function checkApiHealth() {
         };
     }
 
-    if (headSupported) {
-        const headResult = await probeOnce('HEAD');
-        if (headResult.ok) {
-            lastHealthyAt = Date.now();
-            return headResult;
-        }
-        // If HEAD returned a definitive Cloudflare 530 / outage HTTP status, no need for GET
-        if (headResult.status && OUTAGE_HTTP_STATUSES.has(headResult.status)) {
-            return headResult;
-        }
-        // HEAD may be blocked by CORS or unsupported; verify with GET
-        const getResult = await probeOnce('GET');
-        if (getResult.ok) {
-            headSupported = false;
-            lastHealthyAt = Date.now();
-        }
-        return getResult;
-    }
-
-    const getResult = await probeOnce('GET');
-    if (getResult.ok) {
+    const result = await probeHealthEndpoint();
+    if (result.ok) {
         lastHealthyAt = Date.now();
     }
-    return getResult;
+    return result;
 }
 
 function ensureMaintenanceStyles() {
@@ -220,7 +218,7 @@ function createMaintenanceMarkup(detail) {
                 <div class="spos-maint-details">
                     <div class="spos-maint-detail-row">
                         <span class="spos-maint-detail-label">Endpoint</span>
-                        <span class="spos-maint-detail-value"><code class="spos-maint-code">${escapeHtml(apiHost)}</code></span>
+                        <span class="spos-maint-detail-value"><code class="spos-maint-code">${escapeHtml(healthHost)}</code></span>
                     </div>
                     <div class="spos-maint-detail-row">
                         <span class="spos-maint-detail-label">Stav</span>
@@ -553,7 +551,7 @@ function initStandaloneMaintenancePage() {
     }
 }
 
-export function initMaintenanceMonitor(apiUrl = DEFAULT_API_URL) {
+export function initMaintenanceMonitor(apiUrl = DEFAULT_API_URL, customHealthUrl = DEFAULT_HEALTH_URL) {
     if (initialized) return;
     initialized = true;
 
@@ -566,6 +564,15 @@ export function initMaintenanceMonitor(apiUrl = DEFAULT_API_URL) {
         apiBaseUrl = DEFAULT_API_URL;
         apiOrigin = new URL(DEFAULT_API_URL).origin;
         apiHost = new URL(DEFAULT_API_URL).host;
+    }
+
+    try {
+        const parsedHealth = new URL(customHealthUrl);
+        healthUrl = customHealthUrl.replace(/\/+$/, '');
+        healthHost = parsedHealth.host;
+    } catch {
+        healthUrl = DEFAULT_HEALTH_URL;
+        healthHost = new URL(DEFAULT_HEALTH_URL).host;
     }
 
     window.addEventListener('beforeunload', () => {
