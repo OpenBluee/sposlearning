@@ -54,8 +54,8 @@ document.getElementById('sign-in')?.addEventListener('click', async () => {
         }
 
         if (!data.requiresMfa) {
-            setCookie('kc_access', data.access_token, 0.1);
-            setCookie('kc_refresh', data.refresh_token, 30);
+            setCookie('kc_access', data.access_token, 60);
+            setCookie('kc_refresh', data.refresh_token, 60);
             window.location.href = '/';
         } else {
             activeMfaToken = data.mfaToken;
@@ -158,8 +158,8 @@ async function triggerPasskeyLogin() {
         const verifyData = await verifyRes.json();
         if (!verifyRes.ok) throw new Error(verifyData.error || 'Passkey verification failed');
 
-        setCookie('kc_access', verifyData.access_token, 0.1);
-        setCookie('kc_refresh', verifyData.refresh_token, 30);
+        setCookie('kc_access', verifyData.access_token, 60);
+        setCookie('kc_refresh', verifyData.refresh_token, 60);
         window.location.href = '/';
     } catch (err) {
         if (err.name !== 'NotAllowedError') {
@@ -182,8 +182,8 @@ document.getElementById('btn-verify-totp-login')?.addEventListener('click', asyn
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Invalid code');
 
-        setCookie('kc_access', data.access_token, 0.1);
-        setCookie('kc_refresh', data.refresh_token, 30);
+        setCookie('kc_access', data.access_token, 60);
+        setCookie('kc_refresh', data.refresh_token, 60);
         window.location.href = '/';
     } catch (err) {
         showMsg(mfaError, err.message, true);
@@ -219,8 +219,8 @@ document.getElementById('btn-verify-email-login')?.addEventListener('click', asy
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || 'Invalid code');
 
-        setCookie('kc_access', data.access_token, 0.1);
-        setCookie('kc_refresh', data.refresh_token, 30);
+        setCookie('kc_access', data.access_token, 60);
+        setCookie('kc_refresh', data.refresh_token, 60);
         window.location.href = '/';
     } catch (err) {
         showMsg(mfaError, err.message, true);

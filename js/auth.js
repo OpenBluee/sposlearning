@@ -7,6 +7,8 @@ const keycloakConfig = {
     clientId: 'sposlearning'
 };
 
+const AUTH_COOKIE_DAYS = 60;
+
 let keycloak = null;
 
 export function setCookie(name, value, days) {
@@ -58,9 +60,9 @@ export async function initAuth() {
     try {
         const loggedIn = await keycloak.init(initOptions);
         if (loggedIn && keycloak.token) {
-            setCookie('kc_access', keycloak.token, 0.1);
+            setCookie('kc_access', keycloak.token, AUTH_COOKIE_DAYS);
             if (keycloak.refreshToken) {
-                setCookie('kc_refresh', keycloak.refreshToken, 30);
+                setCookie('kc_refresh', keycloak.refreshToken, AUTH_COOKIE_DAYS);
             }
             if (!sessionStorage.getItem('kc_logged_in_logged')) {
                 sessionStorage.setItem('kc_logged_in_logged', 'true');
@@ -98,9 +100,9 @@ export function logout() {
 export async function getAccessToken() {
     if (!keycloak.authenticated) throw new Error('Not logged in');
     await keycloak.updateToken(30);
-    setCookie('kc_access', keycloak.token, 0.1);
+    setCookie('kc_access', keycloak.token, AUTH_COOKIE_DAYS);
     if (keycloak.refreshToken) {
-        setCookie('kc_refresh', keycloak.refreshToken, 30);
+        setCookie('kc_refresh', keycloak.refreshToken, AUTH_COOKIE_DAYS);
     }
     return keycloak.token;
 }

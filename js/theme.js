@@ -4,7 +4,8 @@ export function getThemeCookie() {
 }
 
 export function setThemeCookie(theme) {
-    document.cookie = `spos_theme=${encodeURIComponent(theme)}; path=/; max-age=31536000; SameSite=Lax`;
+    const domainPart = location.hostname.endsWith('sposlearning.cz') ? '; domain=.sposlearning.cz' : '';
+    document.cookie = `spos_theme=${encodeURIComponent(theme)}; path=/; max-age=31536000${domainPart}; SameSite=Lax`;
     applyTheme(theme);
 }
 
